@@ -1,7 +1,6 @@
 "use server";
 
 import crypto from "node:crypto";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import {
   businessSettingsSchema,
@@ -25,19 +24,6 @@ import {
 } from "@/lib/calculations/revenue";
 import type { CashTransaction, Contract, Customer, Expense } from "@/types/accounting";
 
-const ADMIN_COOKIE = "rideshareev_admin_session";
-
-async function assertWriteAccess(): Promise<void> {
-  const cookieStore = await cookies();
-  const mode = cookieStore.get("rideshareev_access_mode")?.value;
-  // Professor read-only mode blocks mutations unless switched to Editor/Admin mode
-  if (mode === "professor_readonly") {
-    throw new Error(
-      "Professor Read-Only Mode is active. Switch to Admin / Editor mode in Settings or Topbar to modify records."
-    );
-  }
-}
-
 function revalidateAll() {
   const paths = [
     "/dashboard",
@@ -50,7 +36,6 @@ function revalidateAll() {
     "/statements",
     "/scenarios",
     "/verification",
-    "/reports",
     "/settings",
   ];
   for (const p of paths) {
@@ -58,41 +43,7 @@ function revalidateAll() {
   }
 }
 
-export async function setAccessModeAction(formData: {
-  mode: "editor" | "professor_readonly";
-  passcode?: string;
-}) {
-  const cookieStore = await cookies();
-  if (formData.mode === "professor_readonly") {
-    cookieStore.set("rideshareev_access_mode", "professor_readonly", {
-      path: "/",
-      httpOnly: false,
-      sameSite: "lax",
-    });
-    cookieStore.delete(ADMIN_COOKIE);
-    return { ok: true, mode: "professor_readonly" as const };
-  }
-
-  const expected = process.env.ADMIN_ACCESS_CODE || "rideshare2026";
-  if (formData.passcode && formData.passcode !== expected) {
-    return { ok: false, error: "Invalid administrator passcode." };
-  }
-
-  cookieStore.set("rideshareev_access_mode", "editor", {
-    path: "/",
-    httpOnly: false,
-    sameSite: "lax",
-  });
-  cookieStore.set(ADMIN_COOKIE, "verified", {
-    path: "/",
-    httpOnly: true,
-    sameSite: "lax",
-  });
-  return { ok: true, mode: "editor" as const };
-}
-
 export async function createCustomerAction(input: unknown) {
-  await assertWriteAccess();
   const parsed = customerSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid customer data" };
@@ -135,7 +86,6 @@ export async function createCustomerAction(input: unknown) {
 }
 
 export async function updateCustomerAction(id: string, input: unknown) {
-  await assertWriteAccess();
   const parsed = customerSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid customer data" };
@@ -157,7 +107,6 @@ export async function updateCustomerAction(id: string, input: unknown) {
 }
 
 export async function createContractAction(input: unknown) {
-  await assertWriteAccess();
   const parsed = contractSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid contract data" };
@@ -266,7 +215,6 @@ export async function recordContractPaymentAction(input: {
   payment_date: string;
   description?: string;
 }) {
-  await assertWriteAccess();
   if (!Number.isFinite(input.amount) || input.amount <= 0) {
     return { ok: false, error: "Payment amount must be positive." };
   }
@@ -309,11 +257,13 @@ export async function recordContractPaymentAction(input: {
       };
     });
   } else {
-    await supabase.from("cash_transactions").insert(tx);
-    await supabase
+    const { error: transactionError } = await supabase.from("cash_transactions").insert(tx);
+    if (transactionError) return { ok: false, error: transactionError.message };
+    const { error: contractError } = await supabase
       .from("contracts")
       .update({ amount_received: newAmountReceived, updated_at: new Date().toISOString() })
       .eq("id", contract.id);
+    if (contractError) return { ok: false, error: contractError.message };
     await syncRevenueRecordsForContract(contract.id);
   }
 
@@ -326,7 +276,6 @@ export async function recordBikeDeliveryAndActivateAction(input: {
   delivery_date: string;
   activate_now: boolean;
 }) {
-  await assertWriteAccess();
   const snapshot = await getDatabaseSnapshot();
   const contract = snapshot.contracts.find((c) => c.id === input.contract_id);
   if (!contract) return { ok: false, error: "Contract not found." };
@@ -352,7 +301,7 @@ export async function recordBikeDeliveryAndActivateAction(input: {
       };
     });
   } else {
-    await supabase
+    const { error } = await supabase
       .from("contracts")
       .update({
         delivery_date: input.delivery_date,
@@ -360,6 +309,7 @@ export async function recordBikeDeliveryAndActivateAction(input: {
         updated_at: new Date().toISOString(),
       })
       .eq("id", contract.id);
+    if (error) return { ok: false, error: error.message };
     await syncRevenueRecordsForContract(contract.id);
   }
 
@@ -368,7 +318,6 @@ export async function recordBikeDeliveryAndActivateAction(input: {
 }
 
 export async function cancelContractAction(input: unknown) {
-  await assertWriteAccess();
   const parsed = cancellationSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid cancellation request" };
@@ -430,7 +379,7 @@ export async function cancelContractAction(input: unknown) {
       };
     });
   } else {
-    await supabase
+    const { error: contractError } = await supabase
       .from("contracts")
       .update({
         status: "cancelled",
@@ -441,9 +390,11 @@ export async function cancelContractAction(input: unknown) {
         updated_at: new Date().toISOString(),
       })
       .eq("id", contract.id);
+    if (contractError) return { ok: false, error: contractError.message };
 
     if (refundTx) {
-      await supabase.from("cash_transactions").insert(refundTx);
+      const { error: refundError } = await supabase.from("cash_transactions").insert(refundTx);
+      if (refundError) return { ok: false, error: refundError.message };
     }
     await syncRevenueRecordsForContract(contract.id);
   }
@@ -453,7 +404,6 @@ export async function cancelContractAction(input: unknown) {
 }
 
 export async function createCashTransactionAction(input: unknown) {
-  await assertWriteAccess();
   const parsed = cashTransactionSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid transaction data" };
@@ -497,7 +447,6 @@ export async function createCashTransactionAction(input: unknown) {
 }
 
 export async function updateCashTransactionAction(id: string, input: unknown) {
-  await assertWriteAccess();
   const parsed = cashTransactionSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid transaction data" };
@@ -539,7 +488,6 @@ export async function updateCashTransactionAction(id: string, input: unknown) {
 }
 
 export async function deleteCashTransactionAction(id: string) {
-  await assertWriteAccess();
   const supabase = createSupabaseServerClient(true);
   if (!supabase) {
     await mutateLocalDb((db) => {
@@ -560,7 +508,6 @@ export async function deleteCashTransactionAction(id: string) {
 }
 
 export async function createExpenseAction(input: unknown) {
-  await assertWriteAccess();
   const parsed = expenseSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid expense data" };
@@ -593,7 +540,6 @@ export async function createExpenseAction(input: unknown) {
 }
 
 export async function updateBusinessSettingsAction(input: unknown) {
-  await assertWriteAccess();
   const parsed = businessSettingsSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid settings" };
@@ -623,14 +569,12 @@ export async function updateBusinessSettingsAction(input: unknown) {
 }
 
 export async function loadDemoDataAction() {
-  await assertWriteAccess();
   const res = await loadDemoDatasetIntoStorage(false);
   revalidateAll();
   return { ok: true, ...res };
 }
 
 export async function resetDemoDataAction() {
-  await assertWriteAccess();
   const res = await loadDemoDatasetIntoStorage(true);
   revalidateAll();
   return { ok: true, ...res };

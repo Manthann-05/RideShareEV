@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 
 export interface ExportTablePayload {
   title: string;
@@ -126,29 +126,51 @@ export function downloadReportPDF(payload: ExportTablePayload): void {
   doc.save(`${payload.filenameBase}.pdf`);
 }
 
-export function downloadReportExcel(payload: ExportTablePayload): void {
-  const sheetData: Array<Array<string | number>> = [
-    ["RideShareEV — Financial Intelligence Platform"],
-    [payload.title],
-    [`Financial Period: ${payload.financialPeriod}`, `Generated: ${new Date().toLocaleDateString("en-IN")}`],
-    [],
-    payload.headers,
-    ...payload.rows,
-  ];
+export async function downloadReportExcel(payload: ExportTablePayload): Promise<void> {
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "RideShareEV";
+  workbook.created = new Date();
+  const sheet = workbook.addWorksheet("Report");
+
+  sheet.addRow(["RideShareEV — Financial Intelligence Platform"]);
+  sheet.addRow([payload.title]);
+  sheet.addRow([
+    `Financial Period: ${payload.financialPeriod}`,
+    `Generated: ${new Date().toLocaleDateString("en-IN")}`,
+  ]);
+  sheet.addRow([]);
+  sheet.addRow(payload.headers);
+  payload.rows.forEach((row) => sheet.addRow(row));
 
   if (payload.totalsRow) {
-    sheetData.push(payload.totalsRow);
+    sheet.addRow(payload.totalsRow);
   }
   if (payload.formulaNotes && payload.formulaNotes.length > 0) {
-    sheetData.push([]);
-    sheetData.push(["Formula Notes:"]);
-    for (const note of payload.formulaNotes) {
-      sheetData.push([note]);
-    }
+    sheet.addRow([]);
+    sheet.addRow(["Formula Notes:"]);
+    payload.formulaNotes.forEach((note) => sheet.addRow([note]));
   }
 
-  const ws = XLSX.utils.aoa_to_sheet(sheetData);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Report");
-  XLSX.writeFile(wb, `${payload.filenameBase}.xlsx`);
+  sheet.getRow(1).font = { bold: true, size: 14, color: { argb: "FF101827" } };
+  sheet.getRow(2).font = { bold: true, size: 12 };
+  sheet.getRow(5).font = { bold: true, color: { argb: "FFFFFFFF" } };
+  sheet.getRow(5).fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: { argb: "FF101827" },
+  };
+  sheet.columns.forEach((column) => {
+    column.width = 24;
+  });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `${payload.filenameBase}.xlsx`;
+  anchor.click();
+  URL.revokeObjectURL(url);
 }

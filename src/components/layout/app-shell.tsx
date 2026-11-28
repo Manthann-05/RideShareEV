@@ -1,37 +1,29 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Users,
-  FileText,
   BookOpenCheck,
   Calculator,
-  Scale,
   Wallet,
   FileSpreadsheet,
   SlidersHorizontal,
   ShieldCheck,
-  Download,
   Settings,
   ChevronLeft,
   ChevronRight,
   Bell,
   Calendar,
   Zap,
-  Lock,
-  Unlock,
   Menu,
   X,
-  Database,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useAppContext } from "./app-context";
-import { setAccessModeAction } from "@/actions/financial-actions";
-import { toast } from "sonner";
-import { Badge, Button } from "@/components/ui/primitives";
+import { Badge } from "@/components/ui/primitives";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -42,7 +34,6 @@ const NAV_ITEMS = [
   { label: "Financial Statements", href: "/statements", icon: FileSpreadsheet },
   { label: "Scenario Simulator", href: "/scenarios", icon: SlidersHorizontal },
   { label: "Accounting Verification", href: "/verification", icon: ShieldCheck },
-  { label: "Reports & Exports", href: "/reports", icon: Download },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
@@ -57,49 +48,26 @@ const ROUTE_TITLES: Record<string, string> = {
   "/statements": "Projected Financial Statements",
   "/scenarios": "Financial Scenario Simulator",
   "/verification": "Accounting Verification & Audit",
-  "/reports": "Reports & Export Centre",
   "/settings": "Platform & Accounting Settings",
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const {
     financialYear,
-    setFinancialYear,
-    accessMode,
-    setAccessMode,
-    storageMode,
     notifications,
   } = useAppContext();
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
 
   const segments = pathname.split("/").filter(Boolean);
   const baseRoute = `/${segments[0] ?? "dashboard"}`;
   const pageTitle = ROUTE_TITLES[baseRoute] ?? "RideShareEV";
 
-  const handleToggleAccessMode = () => {
-    const nextMode = accessMode === "editor" ? "professor_readonly" : "editor";
-    startTransition(async () => {
-      const res = await setAccessModeAction({ mode: nextMode });
-      if (res.ok) {
-        setAccessMode(nextMode);
-        toast.success(
-          nextMode === "professor_readonly"
-            ? "Switched to Professor Read-Only View"
-            : "Switched to Admin / Editor Mode"
-        );
-        router.refresh();
-      }
-    });
-  };
-
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] text-[#172033]">
+    <div className="h-screen overflow-hidden flex bg-[#F8FAFC] text-[#172033]">
       {/* Mobile Sidebar Backdrop */}
       {mobileOpen && (
         <div
@@ -111,7 +79,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Left Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex flex-col bg-[#101827] text-slate-200 transition-all duration-200 lg:static lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex h-screen flex-col bg-[#101827] text-slate-200 transition-all duration-200 lg:static lg:shrink-0 lg:translate-x-0",
           collapsed ? "lg:w-[74px]" : "lg:w-[260px]",
           mobileOpen ? "w-[260px] translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
@@ -151,7 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = item.matchPrefix
@@ -183,55 +151,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        {/* Sub-navigation quick links for Contracts & Break-even */}
-        {!collapsed && (
-          <div className="border-t border-slate-800 p-3 space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
-              <span>Quick Views</span>
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              <Link
-                href="/contracts"
-                className={cn(
-                  "flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs transition-colors",
-                  pathname.startsWith("/contracts")
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
-                )}
-              >
-                <FileText className="h-3.5 w-3.5 text-[#0EA5E9]" />
-                Contracts
-              </Link>
-              <Link
-                href="/break-even"
-                className={cn(
-                  "flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs transition-colors",
-                  pathname.startsWith("/break-even")
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
-                )}
-              >
-                <Scale className="h-3.5 w-3.5 text-[#16A34A]" />
-                BEP Chart
-              </Link>
-            </div>
-            <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5 text-[11px]">
-              <div className="flex items-center gap-1.5 text-slate-300 font-medium">
-                <Database className="h-3.5 w-3.5 text-[#0EA5E9]" />
-                {storageMode === "supabase" ? "Supabase PostgreSQL" : "Local Persistent Store"}
-              </div>
-              <p className="mt-0.5 text-[10px] text-slate-400 leading-relaxed">
-                {storageMode === "supabase"
-                  ? "Connected to live Supabase DB."
-                  : "Persisted to local disk. Add Supabase keys in .env.local for cloud Postgres."}
-              </p>
-            </div>
-          </div>
-        )}
       </aside>
 
       {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="h-full min-h-0 min-w-0 flex-1 flex flex-col overflow-y-auto">
         {/* Topbar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
@@ -277,22 +200,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Financial Year Selector */}
+            {/* Financial Year */}
             <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5">
               <Calendar className="h-3.5 w-3.5 text-[#64748B]" />
-              <select
-                aria-label="Financial Year"
-                value={financialYear}
-                onChange={(e) => {
-                  setFinancialYear(e.target.value);
-                  toast.info(`Viewing ${e.target.value}`);
-                }}
-                className="bg-transparent text-xs font-medium text-[#172033] focus:outline-none cursor-pointer"
-              >
-                <option value="FY 2025-26">FY 2025-26</option>
-                <option value="FY 2026-27">FY 2026-27</option>
-                <option value="FY 2027-28">FY 2027-28</option>
-              </select>
+              <span aria-label="Financial Year" className="text-xs font-medium text-[#172033]">
+                {financialYear}
+              </span>
             </div>
 
             {/* Notification Area */}
@@ -361,45 +274,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            {/* User / Demo Profile & Access Mode Toggle */}
-            <Button
-              variant={accessMode === "professor_readonly" ? "outline" : "secondary"}
-              size="sm"
-              disabled={isPending}
-              onClick={handleToggleAccessMode}
-              title="Toggle between Admin Editor and Professor Read-Only Review mode"
-              className="hidden md:inline-flex"
-            >
-              {accessMode === "professor_readonly" ? (
-                <>
-                  <Lock className="h-3.5 w-3.5 text-amber-600" />
-                  <span>Professor (Read-Only)</span>
-                </>
-              ) : (
-                <>
-                  <Unlock className="h-3.5 w-3.5 text-[#16A34A]" />
-                  <span>Admin / Demo Editor</span>
-                </>
-              )}
-            </Button>
           </div>
         </header>
-
-        {/* Read-only banner if active */}
-        {accessMode === "professor_readonly" && (
-          <div className="border-b border-amber-200 bg-amber-50 px-6 py-2 text-xs text-amber-800 flex items-center justify-between">
-            <span>
-              <strong>Professor Read-Only Mode:</strong> You are reviewing live persisted financial
-              records. Data modifications are locked.
-            </span>
-            <button
-              onClick={handleToggleAccessMode}
-              className="font-semibold underline hover:text-amber-950 cursor-pointer"
-            >
-              Switch to Editor Mode
-            </button>
-          </div>
-        )}
 
         {/* Main Content */}
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">{children}</main>

@@ -8,6 +8,7 @@ export function isBrowserSupabaseConfigured(): boolean {
   return Boolean(
     url &&
       key &&
+      /^https?:\/\//i.test(url) &&
       !url.includes("your-project-id") &&
       !key.includes("your-supabase-anon-key")
   );

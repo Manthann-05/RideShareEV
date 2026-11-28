@@ -35,6 +35,7 @@ import {
   getFinancialYearMonths,
 } from "@/lib/utils/format";
 import { DataTable, type ColumnDef } from "@/components/ui/data-table";
+import { ExportActions } from "@/components/ui/export-actions";
 import { KpiCard } from "@/components/ui/kpi-card";
 import {
   Badge,
@@ -103,8 +104,7 @@ export function RevenueClient({
 
   // Aggregate Monthly Schedule across all contracts
   const monthlySchedule = useMemo(() => {
-    let prevClosingLiability = 0;
-    return fyMonths.map((month) => {
+    const rows = fyMonths.map((month) => {
       let cashReceived = 0;
       let bikeRevenue = 0;
       let subscriptionRevenue = 0;
@@ -124,14 +124,11 @@ export function RevenueClient({
         }
       }
 
-      const openingDeferred = prevClosingLiability;
-      prevClosingLiability = closingLiability;
-
       return {
         month,
         label: formatMonthLabel(month),
         shortLabel: formatMonthLabel(month).split(" ")[0],
-        openingDeferred,
+        openingDeferred: 0,
         cashReceived,
         bikeRevenue,
         subscriptionRevenue,
@@ -141,6 +138,11 @@ export function RevenueClient({
         closingLiability,
       };
     });
+
+    return rows.map((row, index) => ({
+      ...row,
+      openingDeferred: index === 0 ? 0 : rows[index - 1].closingLiability,
+    }));
   }, [fyMonths, contractSummaries]);
 
   const totals = useMemo(() => {
@@ -182,6 +184,53 @@ export function RevenueClient({
       (item) => statusFilter === "all" || item.contract.status === statusFilter
     );
   }, [contractSummaries, statusFilter]);
+
+  const revenueScheduleReport = {
+    title: "Revenue Recognition Schedule",
+    financialPeriod: financialYear,
+    headers: [
+      "Month",
+      "E-Bike Revenue",
+      "Subscription Revenue",
+      "Adjustments",
+      "Total Recognised",
+      "Closing Liability",
+    ],
+    rows: monthlySchedule.map((row) => [
+      row.label,
+      formatINR(row.bikeRevenue),
+      formatINR(row.subscriptionRevenue),
+      formatINR(row.adjustments),
+      formatINR(row.totalRecognised),
+      formatINR(row.closingLiability),
+    ]),
+    totalsRow: [
+      "FY TOTAL",
+      formatINR(monthlySchedule.reduce((total, row) => total + row.bikeRevenue, 0)),
+      formatINR(monthlySchedule.reduce((total, row) => total + row.subscriptionRevenue, 0)),
+      formatINR(monthlySchedule.reduce((total, row) => total + row.adjustments, 0)),
+      formatINR(monthlySchedule.reduce((total, row) => total + row.totalRecognised, 0)),
+      formatINR(monthlySchedule.at(-1)?.closingLiability ?? 0),
+    ],
+    filenameBase: "RideShareEV-Revenue-Schedule",
+  };
+  const deferredRevenueReport = {
+    title: "Deferred Revenue by Contract",
+    financialPeriod: financialYear,
+    headers: ["Contract", "Customer", "Cash Collected", "Recognised Revenue", "Closing Deferred Revenue"],
+    rows: contractSummaries.map((summary) => {
+      const recognised = summary.sched.reduce((total, row) => total + row.totalRecognisedRevenue, 0);
+      const deferred = summary.sched.at(-1)?.closingContractLiability ?? 0;
+      return [
+        summary.contract.contract_code,
+        summary.customerName,
+        formatINR(summary.contract.amount_received),
+        formatINR(recognised),
+        formatINR(deferred),
+      ];
+    }),
+    filenameBase: "RideShareEV-Deferred-Revenue",
+  };
 
   const columns: ColumnDef<(typeof contractSummaries)[number]>[] = [
     {
@@ -299,10 +348,13 @@ export function RevenueClient({
             Subscription (Over Time) and tracking Contract Liabilities.
           </p>
         </div>
-        <Button variant="primary" size="md" onClick={() => setExplainOpen(true)}>
-          <BookOpen className="h-4 w-4 text-[#16A34A]" />
-          Understand Ind AS 115
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportActions reports={[revenueScheduleReport, deferredRevenueReport]} />
+          <Button variant="primary" size="md" onClick={() => setExplainOpen(true)}>
+            <BookOpen className="h-4 w-4 text-[#16A34A]" />
+            Understand Ind AS 115
+          </Button>
+        </div>
       </div>
 
       {/* Allocation Summary Cards */}

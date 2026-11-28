@@ -20,6 +20,7 @@ import {
   SCENARIO_PRESETS,
   type ScenarioInputs,
 } from "@/lib/calculations/scenarios";
+import { ExportActions } from "@/components/ui/export-actions";
 import {
   Badge,
   Button,
@@ -72,6 +73,56 @@ export function ScenariosClient({ snapshot }: { snapshot: DatabaseSnapshot }) {
       Simulated: result.simulated.netProfit,
     },
   ];
+  const scenarioReport = {
+    title: `Scenario Comparison — ${inputs.preset}`,
+    financialPeriod: financialYear,
+    headers: ["Metric", "Base", "Simulated", "Impact"],
+    rows: [
+      [
+        "Active Subscribers",
+        String(result.base.activeSubscribers),
+        String(result.simulated.activeSubscribers),
+        String(result.deltas.activeSubscribers),
+      ],
+      [
+        "Total Recognised Revenue",
+        formatINR(result.base.totalRevenue),
+        formatINR(result.simulated.totalRevenue),
+        formatINR(result.deltas.totalRevenue),
+      ],
+      [
+        "Closing Deferred Revenue",
+        formatINR(result.base.deferredRevenueEnding),
+        formatINR(result.simulated.deferredRevenueEnding),
+        formatINR(result.deltas.deferredRevenueEnding),
+      ],
+      [
+        "Contribution per Subscriber",
+        formatINR(result.base.recurringContributionPerSub),
+        formatINR(result.simulated.recurringContributionPerSub),
+        formatINR(result.deltas.recurringContributionPerSub),
+      ],
+      [
+        "Break-Even Subscribers",
+        String(result.base.bepSubscribers ?? "N/A"),
+        String(result.simulated.bepSubscribers ?? "N/A"),
+        String(result.deltas.bepSubscribers ?? 0),
+      ],
+      [
+        "Ending Cash",
+        formatINR(result.base.endingCashBalance),
+        formatINR(result.simulated.endingCashBalance),
+        formatINR(result.deltas.endingCashBalance),
+      ],
+      [
+        "Projected Net Profit",
+        formatINR(result.base.netProfit),
+        formatINR(result.simulated.netProfit),
+        formatINR(result.deltas.netProfit),
+      ],
+    ],
+    filenameBase: `RideShareEV-Scenario-${inputs.preset}`,
+  };
 
   return (
     <div className="space-y-6">
@@ -87,6 +138,7 @@ export function ScenariosClient({ snapshot }: { snapshot: DatabaseSnapshot }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <ExportActions reports={[scenarioReport]} />
           <Button
             size="sm"
             variant={inputs.preset === "optimistic" ? "emerald" : "outline"}

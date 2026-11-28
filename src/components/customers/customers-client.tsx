@@ -20,6 +20,7 @@ import { customerSchema } from "@/lib/validation/schemas";
 import { createCustomerAction, updateCustomerAction } from "@/actions/financial-actions";
 import { formatIndianDate, formatINR } from "@/lib/utils/format";
 import { DataTable, type ColumnDef } from "@/components/ui/data-table";
+import { ExportActions } from "@/components/ui/export-actions";
 import { KpiCard } from "@/components/ui/kpi-card";
 import {
   Badge,
@@ -231,6 +232,21 @@ export function CustomersClient({
   const viewingPayments = viewingCustomer
     ? cashTransactions.filter((t) => t.customer_id === viewingCustomer.id)
     : [];
+  const customerRegisterReport = {
+    title: "Customer Register",
+    financialPeriod: "All records",
+    headers: ["Customer ID", "Full Name", "Email", "Phone", "Status", "Registered"],
+    rows: customers.map((customer) => [
+      customer.customer_code,
+      customer.full_name,
+      customer.email,
+      customer.phone,
+      customer.status.toUpperCase(),
+      formatIndianDate(customer.created_at),
+    ]),
+    totalsRow: [`Total Customers: ${customers.length}`, "", "", "", "", ""],
+    filenameBase: "RideShareEV-Customer-Register",
+  };
 
   return (
     <div className="space-y-6">
@@ -244,7 +260,8 @@ export function CustomersClient({
             Manage EV subscribers, view bundled contracts, and inspect payment history.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportActions reports={[customerRegisterReport]} />
           <Link href="/contracts">
             <Button variant="outline" size="md">
               <FileText className="h-4 w-4 text-[#0EA5E9]" />

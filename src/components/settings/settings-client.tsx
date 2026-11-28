@@ -1,23 +1,17 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Database, RefreshCw, Download, Shield, Save } from "lucide-react";
+import { Save } from "lucide-react";
 import { toast } from "sonner";
 import type { BusinessSettings } from "@/types/accounting";
 import { businessSettingsSchema } from "@/lib/validation/schemas";
+import { updateBusinessSettingsAction } from "@/actions/financial-actions";
+import { FINANCIAL_YEAR } from "@/lib/financial-year";
 import {
-  loadDemoDataAction,
-  resetDemoDataAction,
-  setAccessModeAction,
-  updateBusinessSettingsAction,
-} from "@/actions/financial-actions";
-import { useAppContext } from "@/components/layout/app-context";
-import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -26,17 +20,12 @@ import {
   CardTitle,
   Input,
   Label,
-  Modal,
-  ModalContent,
 } from "@/components/ui/primitives";
 
 type SettingsFormValues = z.input<typeof businessSettingsSchema>;
 
 export function SettingsClient({ settings }: { settings: BusinessSettings }) {
   const router = useRouter();
-  const { accessMode, setAccessMode, storageMode } = useAppContext();
-  const [resetModalOpen, setResetModalOpen] = useState(false);
-  const [adminPasscode, setAdminPasscode] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -46,7 +35,7 @@ export function SettingsClient({ settings }: { settings: BusinessSettings }) {
   } = useForm<SettingsFormValues>({
     resolver: zodResolver(businessSettingsSchema),
     defaultValues: {
-      financial_year: settings.financial_year,
+      financial_year: FINANCIAL_YEAR,
       opening_cash: settings.opening_cash,
       opening_ppe: settings.opening_ppe,
       opening_other_current_assets: settings.opening_other_current_assets,
@@ -76,62 +65,19 @@ export function SettingsClient({ settings }: { settings: BusinessSettings }) {
     });
   };
 
-  const handleLoadDemo = () => {
-    startTransition(async () => {
-      try {
-        const res = await loadDemoDataAction();
-        toast.success(
-          `Loaded demo dataset safely (${res.insertedCustomers} new customers, ${res.insertedContracts} new contracts)`
-        );
-        router.refresh();
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to load demo data");
-      }
-    });
-  };
-
-  const handleResetDemo = () => {
-    startTransition(async () => {
-      try {
-        await resetDemoDataAction();
-        toast.success("Demo dataset reset to clean simulated baseline (custom records preserved)");
-        setResetModalOpen(false);
-        router.refresh();
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Reset failed");
-      }
-    });
-  };
-
-  const handleUnlockEditor = (e: React.FormEvent) => {
-    e.preventDefault();
-    startTransition(async () => {
-      const res = await setAccessModeAction({ mode: "editor", passcode: adminPasscode });
-      if (!res.ok) {
-        toast.error(res.error || "Invalid passcode");
-        return;
-      }
-      setAccessMode("editor");
-      toast.success("Admin / Editor mode unlocked");
-      router.refresh();
-    });
-  };
-
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-bold tracking-tight text-[#101827]">
-          Platform, Accounting & Demo Settings
+          Accounting Settings
         </h2>
         <p className="mt-1 text-xs text-[#64748B]">
-          Configure opening Balance Sheet ledgers, depreciation/tax rates, access control, and
-          demonstration dataset management.
+          Set opening balances and accounting assumptions used in financial projections.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Opening Balances & Rates */}
-        <Card className="lg:col-span-2">
+      <div>
+        <Card>
           <CardHeader>
             <CardTitle>Opening Balances & Accounting Parameters</CardTitle>
             <CardDescription>
@@ -228,116 +174,7 @@ export function SettingsClient({ settings }: { settings: BusinessSettings }) {
           </CardContent>
         </Card>
 
-        {/* Right Column: Demo Data + Access Mode + Storage */}
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Database className="h-4 w-4 text-[#0EA5E9]" />
-                Demo Dataset Controls
-              </CardTitle>
-              <CardDescription>
-                30 customers, 30 contracts (24 active, 3 cancelled, 3 completed), 48+ expenses,
-                60+ cash transactions
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3 text-xs">
-              <div className="flex items-center justify-between rounded-lg border p-2.5 bg-slate-50">
-                <span>Storage Backend</span>
-                <Badge variant={storageMode === "supabase" ? "success" : "info"}>
-                  {storageMode === "supabase" ? "Supabase PostgreSQL" : "Local Persistent File"}
-                </Badge>
-              </div>
-              <Button
-                variant="outline"
-                className="w-full"
-                disabled={isPending}
-                onClick={handleLoadDemo}
-              >
-                <Download className="h-3.5 w-3.5 text-[#16A34A]" />
-                Load Demo Data (No Duplicates)
-              </Button>
-              <Button
-                variant="danger"
-                className="w-full"
-                disabled={isPending}
-                onClick={() => setResetModalOpen(true)}
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
-                Reset Demo Data
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-[#16A34A]" />
-                Access & Demonstration Mode
-              </CardTitle>
-              <CardDescription>
-                Professor review defaults to safe read-only inspection; Admin mode enables writes.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span>Current Mode:</span>
-                <Badge variant={accessMode === "editor" ? "success" : "warning"}>
-                  {accessMode === "editor" ? "Admin / Demo Editor" : "Professor Read-Only"}
-                </Badge>
-              </div>
-              {accessMode === "professor_readonly" ? (
-                <form onSubmit={handleUnlockEditor} className="space-y-2">
-                  <Label htmlFor="passcode">Admin Passcode (demo: rideshare2026)</Label>
-                  <Input
-                    id="passcode"
-                    type="password"
-                    placeholder="Enter passcode..."
-                    value={adminPasscode}
-                    onChange={(e) => setAdminPasscode(e.target.value)}
-                  />
-                  <Button type="submit" variant="primary" size="sm" className="w-full">
-                    Unlock Editor Mode
-                  </Button>
-                </form>
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full"
-                  onClick={async () => {
-                    await setAccessModeAction({ mode: "professor_readonly" });
-                    setAccessMode("professor_readonly");
-                    toast.success("Switched to Professor Read-Only Mode");
-                    router.refresh();
-                  }}
-                >
-                  Switch to Professor Read-Only Mode
-                </Button>
-              )}
-            </CardContent>
-          </Card>
-        </div>
       </div>
-
-      {/* Reset Demo Confirmation Modal */}
-      <Modal open={resetModalOpen} onOpenChange={setResetModalOpen}>
-        <ModalContent title="Confirm Reset Demo Data">
-          <p className="text-xs text-[#64748B] mb-4">
-            This will restore all designated simulated demo records (30 customers, 30 contracts,
-            schedules, expenses, and cash transactions) back to their baseline state. Any custom
-            records you manually added will be preserved.
-          </p>
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setResetModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="danger" disabled={isPending} onClick={handleResetDemo}>
-              {isPending ? "Resetting..." : "Confirm Reset Demo Data"}
-            </Button>
-          </div>
-        </ModalContent>
-      </Modal>
     </div>
   );
 }

@@ -12,13 +12,28 @@ import { calculateBreakEven } from "../break-even";
 import { buildCashBudget, calculateSimpleCashBalance } from "../cash-budget";
 import { generateFinancialStatements } from "../financial-statements";
 import { runAccountingVerification } from "../verification";
-import { customerSchema, contractSchema } from "../../validation/schemas";
+import { businessSettingsSchema, customerSchema, contractSchema } from "../../validation/schemas";
 import { generateDeterministicDemoDataset } from "../../seed/demo-data";
 import { generateSeedSql } from "../../seed/generate-sql";
 import { getFinancialYearMonths } from "../../utils/format";
+import { FINANCIAL_YEAR } from "../../financial-year";
 import type { BusinessSettings, CashTransaction, Contract, Expense } from "@/types/accounting";
 
 describe("Ind AS 115 Revenue Allocation & Recognition", () => {
+  it("keeps the application financial year fixed to FY 2026-27", () => {
+    const demo = generateDeterministicDemoDataset();
+    const settings = { ...demo.business_settings, financial_year: FINANCIAL_YEAR };
+
+    expect(getFinancialYearMonths(FINANCIAL_YEAR)).toHaveLength(12);
+    expect(businessSettingsSchema.safeParse(settings).success).toBe(true);
+    expect(
+      businessSettingsSchema.safeParse({ ...settings, financial_year: "FY 2025-26" }).success
+    ).toBe(false);
+    expect(
+      businessSettingsSchema.safeParse({ ...settings, financial_year: "FY 2027-28" }).success
+    ).toBe(false);
+  });
+
   it("allocates ₹36,000 across E-bike (₹30,000 SSP) and Subscription (₹12,000 SSP)", () => {
     const res = allocateTransactionPrice(36000, 30000, 12000);
     expect(res.totalSsp).toBe(42000);
