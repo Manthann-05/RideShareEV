@@ -1,7 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext } from "react";
 import type { StorageMode } from "@/lib/db/repository";
+import { FINANCIAL_YEAR } from "@/lib/financial-year";
 
 export interface AppNotification {
   id: string;
@@ -13,9 +14,6 @@ export interface AppNotification {
 
 interface AppContextValue {
   financialYear: string;
-  setFinancialYear: (fy: string) => void;
-  accessMode: "editor" | "professor_readonly";
-  setAccessMode: (mode: "editor" | "professor_readonly") => void;
   storageMode: StorageMode;
   notifications: AppNotification[];
 }
@@ -24,29 +22,17 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({
   children,
-  initialFinancialYear,
-  initialAccessMode,
   storageMode,
   notifications,
 }: {
   children: React.ReactNode;
-  initialFinancialYear: string;
-  initialAccessMode: "editor" | "professor_readonly";
   storageMode: StorageMode;
   notifications: AppNotification[];
 }) {
-  const [financialYear, setFinancialYear] = useState(initialFinancialYear);
-  const [accessMode, setAccessMode] = useState<"editor" | "professor_readonly">(
-    initialAccessMode
-  );
-
   return (
     <AppContext.Provider
       value={{
-        financialYear,
-        setFinancialYear,
-        accessMode,
-        setAccessMode,
+        financialYear: FINANCIAL_YEAR,
         storageMode,
         notifications,
       }}

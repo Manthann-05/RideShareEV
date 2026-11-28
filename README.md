@@ -5,7 +5,7 @@
 
 RideShareEV is a full-stack financial management SaaS application built for an electric bike subscription company. It manages the complete accounting lifecycle:
 
-**Customer Contracts → Ind AS 115 SSP Allocation → Revenue Recognition & Contract Liabilities → Contribution & Break-Even Analysis → Cash Budget → Projected P&L & Reconciled Balance Sheet → Scenario Simulation → Accounting Verification → PDF & Excel Reports.**
+**Customer Contracts → Ind AS 115 SSP Allocation → Revenue Recognition & Contract Liabilities → Contribution & Break-Even Analysis → Cash Budget → Projected P&L & Reconciled Balance Sheet.**
 
 ---
 
@@ -15,13 +15,13 @@ RideShareEV is a full-stack financial management SaaS application built for an e
 - **Financial Precision:** `decimal.js` (`ROUND_HALF_UP`) + PostgreSQL `NUMERIC(14, 2)`
 - **Backend:** Next.js Server Actions & Server Components
 - **Database:** Supabase PostgreSQL (`@supabase/supabase-js`) with Row Level Security (RLS), SQL migrations, and deterministic demo seed
-- **Exports:** `jspdf` + `jspdf-autotable` (PDF) and `xlsx` (Excel)
+- **Exports:** `jspdf` + `jspdf-autotable` (PDF) and `exceljs` (Excel), available in their related financial views
 
 ---
 
 ## Application Modules
 
-1. **Executive Financial Dashboard (`/dashboard`)** — 10 live KPIs + 6 interactive Recharts charts with Financial Year & Monthly filters.
+1. **Executive Financial Dashboard (`/dashboard`)** — 10 live KPIs + 6 interactive Recharts charts for FY 2026–27 with monthly filters.
 2. **Customers & Contracts (`/customers`, `/contracts`, `/contracts/[id]`)** — Full customer directory, bundled contract creation with live SSP preview, payment recording, bike delivery activation, 5-tab contract detail view, and early cancellation settlement.
 3. **Ind AS 115 Revenue Recognition (`/revenue`)** — 5-step revenue engine separating Point-in-Time E-bike hardware delivery from Over-Time monthly subscription service, Contract Liability roll-forward, and an interactive **"Understand Ind AS 115"** guide.
 4. **Contribution & Break-Even Analysis (`/contribution`, `/break-even`)** — Marginal costing calculator (`C = S − V`, `P/V Ratio`, `BEP`, `Margin of Safety`, `Target Profit`) with CVP chart and clear separation from one-time E-bike hardware margins.
@@ -29,8 +29,9 @@ RideShareEV is a full-stack financial management SaaS application built for an e
 6. **Projected Financial Statements (`/statements`)** — Monthly & Annual P&L and double-entry reconciled Balance Sheet (`Assets = Equity + Liabilities`), period comparison, formula proof, and PDF/Excel export.
 7. **Scenario Simulator (`/scenarios`)** — Non-destructive Optimistic, Base, Pessimistic, and custom simulations (growth, price shifts, Month-7 cancellation, payment delays, capex).
 8. **Accounting Verification (`/verification`)** — 7 automated mathematical and accounting reconciliation checks with formula, inputs, expected vs actual, and verification status.
-9. **Reports & Exports (`/reports`)** — 11 downloadable PDF and Excel reports with RideShareEV branding.
-10. **Settings (`/settings`)** — Opening Balance Sheet balances, depreciation/tax/interest rates, Professor Read-Only vs Admin Editor mode, and safe Load/Reset Demo Data controls.
+9. **Settings (`/settings`)** — Opening Balance Sheet balances and depreciation, tax, and interest assumptions for FY 2026–27.
+
+PDF and Excel exports are available beside the relevant customer, contract, revenue, contribution/BEP, cash-budget, statement, and scenario views.
 
 ---
 
@@ -51,7 +52,6 @@ Fill in your Supabase credentials:
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
-ADMIN_ACCESS_CODE=rideshare2026
 ```
 
 > **Note:** If Supabase environment variables are not configured yet, RideShareEV automatically runs in **Local Persistent Store** mode (`.data/rideshareev-db.json`), seeded with the full 30-customer / 30-contract simulated dataset so you can test and persist changes immediately.
@@ -82,6 +82,6 @@ Open [http://localhost:3000](http://localhost:3000).
 
 1. Push the repository to GitHub (ensure `.env.local` and `.data/` are ignored by `.gitignore`).
 2. Import the repository in **Vercel**.
-3. Add the 4 environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_ACCESS_CODE`) in Vercel Project Settings → Environment Variables.
+3. Add the 3 environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) in Vercel Project Settings → Environment Variables.
 4. Deploy. All App Router pages use `force-dynamic` so refreshed pages always read live persisted Supabase data.
-5. For classroom / professor demonstrations, toggle **Professor (Read-Only)** in the top navigation bar to lock edits while preserving full inspection and export capabilities.
+5. The app has one writable mode for its users; there is no passcode or read-only-mode toggle.

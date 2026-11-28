@@ -30,6 +30,7 @@ import {
 } from "@/lib/calculations/contribution";
 import { calculateBreakEven } from "@/lib/calculations/break-even";
 import { KpiCard } from "@/components/ui/kpi-card";
+import { ExportActions } from "@/components/ui/export-actions";
 import {
   Badge,
   Button,
@@ -98,6 +99,45 @@ export function ContributionBepClient({
     setTargetProfit(dbDefaults.targetProfit ?? 100000);
   };
 
+  const contributionReport = bep
+    ? {
+        title: "Subscription Contribution Statement",
+        financialPeriod: financialYear,
+        headers: ["Component", "Per Subscriber", "Monthly Total"],
+        rows: [
+          ["Active Subscribers", String(bep.activeSubscribers), String(bep.activeSubscribers)],
+          ["Subscription Selling Price", formatINR(bep.sellingPricePerMonth), formatINR(bep.totalRevenue)],
+          ["Less: Variable Cost", formatINR(bep.variableCostPerSubscriber), formatINR(bep.totalVariableCost)],
+          ["Contribution", formatINR(bep.contributionPerSubscriber), formatINR(bep.totalContribution)],
+          ["P/V Ratio", `${bep.pvRatioPct}%`, `${bep.pvRatioPct}%`],
+          ["Less: Fixed Monthly Expenses", "—", formatINR(bep.fixedMonthlyExpenses)],
+        ],
+        totalsRow: ["Operating Profit", "—", formatINR(bep.operatingProfit)],
+        formulaNotes: ["Contribution = Selling Price − Variable Cost", "P/V Ratio = Contribution ÷ Selling Price"],
+        filenameBase: "RideShareEV-Contribution-Statement",
+      }
+    : null;
+  const breakEvenReport = bep
+    ? {
+        title: "Break-Even & Margin of Safety",
+        financialPeriod: financialYear,
+        headers: ["Metric", "Value", "Formula"],
+        rows: [
+          ["Fixed Monthly Expenses", formatINR(bep.fixedMonthlyExpenses), "Fixed cost"],
+          ["Contribution per Subscriber", formatINR(bep.contributionPerSubscriber), "Selling price − variable cost"],
+          ["Break-Even Subscribers", String(bep.breakEvenSubscribers ?? "N/A"), "Ceiling(Fixed cost ÷ contribution)"],
+          ["Break-Even Revenue", bep.breakEvenRevenue === null ? "N/A" : formatINR(bep.breakEvenRevenue), "Fixed cost ÷ P/V ratio"],
+          ["Actual Active Subscribers", String(bep.activeSubscribers), "Current subscriber count"],
+          ["Margin of Safety", String(bep.marginOfSafetySubscribers ?? "N/A"), "Actual subscribers − BEP subscribers"],
+          ["Target Profit Subscribers", String(bep.targetProfitSubscribers ?? "N/A"), `Target profit: ${formatINR(bep.targetProfit)}`],
+        ],
+        filenameBase: "RideShareEV-Break-Even-Report",
+      }
+    : null;
+  const exportReports = [contributionReport, breakEvenReport].filter(
+    (report): report is NonNullable<typeof report> => report !== null
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -112,10 +152,13 @@ export function ContributionBepClient({
             Adjust levers below to test Break-Even Point and Margin of Safety instantaneously.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={resetToLiveDb}>
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset to Live Database Values
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportActions reports={exportReports} />
+          <Button variant="outline" size="sm" onClick={resetToLiveDb}>
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset to Live Database Values
+          </Button>
+        </div>
       </div>
 
       {/* Warning banner distinguishing recurring vs consolidated */}

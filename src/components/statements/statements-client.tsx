@@ -66,7 +66,7 @@ export function StatementsClient({ snapshot }: { snapshot: DatabaseSnapshot }) {
     bundle.monthlyStatements.find((m) => m.periodMonth === periodB) ??
     bundle.monthlyStatements[bundle.monthlyStatements.length - 1];
 
-  const handleExportPnL = (format: "pdf" | "xlsx") => {
+  const handleExportPnL = async (format: "pdf" | "xlsx") => {
     const p = bundle.annualPnL;
     const fmt = format === "pdf" ? formatPdfINR : formatINR;
     const payload = {
@@ -92,10 +92,10 @@ export function StatementsClient({ snapshot }: { snapshot: DatabaseSnapshot }) {
       filenameBase: `RideShareEV-Projected-PnL-${financialYear.replace(/\s+/g, "-")}`,
     };
     if (format === "pdf") downloadReportPDF(payload);
-    else downloadReportExcel(payload);
+    else await downloadReportExcel(payload);
   };
 
-  const handleExportBS = (format: "pdf" | "xlsx") => {
+  const handleExportBS = async (format: "pdf" | "xlsx") => {
     const b = bundle.annualBalanceSheet;
     const fmt = format === "pdf" ? formatPdfINR : formatINR;
     const payload = {
@@ -125,7 +125,7 @@ export function StatementsClient({ snapshot }: { snapshot: DatabaseSnapshot }) {
       filenameBase: `RideShareEV-Projected-BalanceSheet-${financialYear.replace(/\s+/g, "-")}`,
     };
     if (format === "pdf") downloadReportPDF(payload);
-    else downloadReportExcel(payload);
+    else await downloadReportExcel(payload);
   };
 
   return (

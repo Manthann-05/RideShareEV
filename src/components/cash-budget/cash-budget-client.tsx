@@ -43,6 +43,7 @@ import {
   getFinancialYearMonths,
 } from "@/lib/utils/format";
 import { DataTable, type ColumnDef } from "@/components/ui/data-table";
+import { ExportActions } from "@/components/ui/export-actions";
 import { KpiCard } from "@/components/ui/kpi-card";
 import {
   Badge,
@@ -267,6 +268,30 @@ export function CashBudgetClient({
     },
   ];
 
+  const cashBudgetReport = {
+    title: "Monthly Cash Budget",
+    financialPeriod: financialYear,
+    headers: ["Month", "Opening Cash", "Receipts", "Payments", "Net Cash Flow", "Closing Cash"],
+    rows: budget.monthlyRows.map((row) => [
+      formatMonthLabel(row.periodMonth),
+      formatINR(row.openingCash),
+      formatINR(row.receipts.totalReceipts),
+      formatINR(row.payments.totalPayments),
+      formatINR(row.netCashFlow),
+      formatINR(row.closingCash),
+    ]),
+    totalsRow: [
+      "ANNUAL",
+      formatINR(budget.openingCash),
+      formatINR(budget.totalReceipts),
+      formatINR(budget.totalPayments),
+      formatINR(budget.netCashFlow),
+      formatINR(budget.closingCash),
+    ],
+    formulaNotes: ["Closing Cash = Opening Cash + Total Receipts − Total Payments"],
+    filenameBase: `RideShareEV-Cash-Budget-${financialYear.replace(/\s+/g, "-")}`,
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -279,10 +304,13 @@ export function CashBudgetClient({
             Ind AS 115 revenue recognition.
           </p>
         </div>
-        <Button variant="emerald" size="md" onClick={openAdd}>
-          <PlusCircle className="h-4 w-4" />
-          Add Cash Transaction
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportActions reports={[cashBudgetReport]} />
+          <Button variant="emerald" size="md" onClick={openAdd}>
+            <PlusCircle className="h-4 w-4" />
+            Add Cash Transaction
+          </Button>
+        </div>
       </div>
 
       {/* Shortage Alert Banner */}

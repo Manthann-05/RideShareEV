@@ -14,6 +14,7 @@ import { allocateTransactionPrice } from "@/lib/calculations/revenue";
 import { createContractAction } from "@/actions/financial-actions";
 import { formatIndianDate, formatINR } from "@/lib/utils/format";
 import { DataTable, type ColumnDef } from "@/components/ui/data-table";
+import { ExportActions } from "@/components/ui/export-actions";
 import { KpiCard } from "@/components/ui/kpi-card";
 import {
   Badge,
@@ -150,6 +151,53 @@ export function ContractsClient({
       });
   }, [contracts, statusFilter, customerMap]);
 
+  const contractRegisterReport = {
+    title: "Contract Register",
+    financialPeriod: "All records",
+    headers: ["Contract ID", "Customer", "Model", "Term", "Transaction Price", "Collected", "Status"],
+    rows: contracts.map((contract) => [
+      contract.contract_code,
+      customerMap.get(contract.customer_id)?.full_name ?? "Unknown",
+      contract.bike_model,
+      `${contract.duration_months} months`,
+      formatINR(contract.transaction_price),
+      formatINR(contract.amount_received),
+      contract.status.toUpperCase(),
+    ]),
+    totalsRow: [
+      "Total",
+      "",
+      "",
+      "",
+      formatINR(contracts.reduce((total, contract) => total + contract.transaction_price, 0)),
+      formatINR(contracts.reduce((total, contract) => total + contract.amount_received, 0)),
+      "",
+    ],
+    filenameBase: "RideShareEV-Contract-Register",
+  };
+  const allocationReport = {
+    title: "Ind AS 115 Allocation Report",
+    financialPeriod: "All records",
+    headers: ["Contract", "Transaction Price", "Bike SSP", "Subscription SSP", "Bike Allocation", "Subscription Allocation"],
+    rows: contracts.map((contract) => {
+      const allocation = allocateTransactionPrice(
+        contract.transaction_price,
+        contract.bike_ssp,
+        contract.subscription_ssp
+      );
+      return [
+        contract.contract_code,
+        formatINR(allocation.transactionPrice),
+        formatINR(allocation.bikeSsp),
+        formatINR(allocation.subscriptionSsp),
+        formatINR(allocation.bikeAllocation),
+        formatINR(allocation.subscriptionAllocation),
+      ];
+    }),
+    formulaNotes: ["Allocated Price = Transaction Price × (Individual SSP ÷ Total SSP)"],
+    filenameBase: "RideShareEV-IndAS115-Allocation",
+  };
+
   const columns: ColumnDef<(typeof filteredContracts)[number]>[] = [
     {
       key: "contract_code",
@@ -271,10 +319,13 @@ export function ContractsClient({
             and manage deliveries or cancellations.
           </p>
         </div>
-        <Button variant="emerald" size="md" onClick={() => setModalOpen(true)}>
-          <PlusCircle className="h-4 w-4" />
-          New Contract
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportActions reports={[contractRegisterReport, allocationReport]} />
+          <Button variant="emerald" size="md" onClick={() => setModalOpen(true)}>
+            <PlusCircle className="h-4 w-4" />
+            New Contract
+          </Button>
+        </div>
       </div>
 
       {/* KPIs */}

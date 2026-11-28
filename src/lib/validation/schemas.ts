@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FINANCIAL_YEAR } from "@/lib/financial-year";
 
 export const customerSchema = z.object({
   full_name: z.string().trim().min(2, "Full name must be at least 2 characters").max(120),
@@ -98,7 +99,7 @@ export const cashTransactionSchema = z.object({
 });
 
 export const businessSettingsSchema = z.object({
-  financial_year: z.string().min(4),
+  financial_year: z.literal(FINANCIAL_YEAR),
   opening_cash: z.coerce.number().nonnegative(),
   opening_ppe: z.coerce.number().nonnegative(),
   opening_other_current_assets: z.coerce.number().nonnegative(),

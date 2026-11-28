@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { cookies } from "next/headers";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { getDatabaseSnapshot, getStorageMode } from "@/lib/db/repository";
@@ -9,6 +8,7 @@ import { buildCashBudget } from "@/lib/calculations/cash-budget";
 import { runAccountingVerification } from "@/lib/calculations/verification";
 import { AppProvider, type AppNotification } from "@/components/layout/app-context";
 import { AppShell } from "@/components/layout/app-shell";
+import { FINANCIAL_YEAR } from "@/lib/financial-year";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -27,13 +27,8 @@ export default async function RootLayout({
 }>) {
   const snapshot = await getDatabaseSnapshot();
   const storageMode = getStorageMode();
-  const cookieStore = await cookies();
-  const accessMode =
-    cookieStore.get("rideshareev_access_mode")?.value === "professor_readonly"
-      ? "professor_readonly"
-      : "editor";
 
-  const fy = snapshot.business_settings.financial_year || "FY 2026-27";
+  const fy = FINANCIAL_YEAR;
   const fyMonths = getFinancialYearMonths(fy);
   const cashBudget = buildCashBudget(
     snapshot.business_settings.opening_cash,
@@ -76,8 +71,6 @@ export default async function RootLayout({
     <html lang="en">
       <body className={inter.className}>
         <AppProvider
-          initialFinancialYear={fy}
-          initialAccessMode={accessMode}
           storageMode={storageMode}
           notifications={notifications}
         >
