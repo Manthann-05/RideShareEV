@@ -249,7 +249,7 @@ export function DashboardClient({ snapshot }: { snapshot: DatabaseSnapshot }) {
       </div>
 
       {/* 10 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
         <KpiCard
           title="Total Customers"
           value={String(analytics.totalCustomers)}

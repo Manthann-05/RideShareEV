@@ -33,20 +33,20 @@ export function KpiCard({
   const inner = (
     <div
       className={cn(
-        "group relative rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,39,0.04)] transition-all",
-        href && "hover:border-[#0EA5E9]/60 hover:shadow-md cursor-pointer"
+        "group relative h-full rounded-2xl border border-[#E2E8F0]/90 bg-white p-4 shadow-[0_3px_12px_rgba(16,24,39,0.035)] transition-all duration-200 sm:p-5",
+        href && "cursor-pointer hover:-translate-y-0.5 hover:border-[#0EA5E9]/45 hover:shadow-[0_10px_28px_rgba(16,24,39,0.09)]"
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-medium text-[#64748B]">{title}</span>
+        <span className="text-[12px] font-medium leading-snug text-[#64748B] sm:text-[13px]">{title}</span>
         {Icon && (
-          <div className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", accentColors[accent])}>
+          <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", accentColors[accent])}>
             <Icon className="h-4 w-4" />
           </div>
         )}
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-2">
-        <div className="text-xl font-bold tracking-tight text-[#101827] tabular-nums">
+        <div className="text-xl font-bold tracking-tight text-[#101827] tabular-nums sm:text-[1.4rem]">
           {value}
         </div>
         {href && (
@@ -54,7 +54,7 @@ export function KpiCard({
         )}
       </div>
       {(subtitle || badge) && (
-        <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
+        <div className="mt-2 flex items-center justify-between gap-2 text-[11px] leading-snug text-[#64748B]">
           <span className="truncate">{subtitle}</span>
           {badge && (
             <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-[#172033]">

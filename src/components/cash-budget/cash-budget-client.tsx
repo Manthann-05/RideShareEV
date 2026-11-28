@@ -327,7 +327,7 @@ export function CashBudgetClient({
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         <KpiCard
           title="Opening Cash (Apr)"
           value={formatINR(budget.openingCash)}

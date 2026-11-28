@@ -232,7 +232,7 @@ export function ContractDetailClient({
 
         {/* Tab 1: Overview */}
         <TabsContent value="overview" className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
             <Card className="p-4">
               <div className="text-xs text-[#64748B]">Transaction Price</div>
               <div className="mt-1 text-lg font-bold tabular-nums">

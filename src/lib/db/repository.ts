@@ -102,7 +102,7 @@ function normalizeNumericFields(snapshot: DatabaseSnapshot): DatabaseSnapshot {
 }
 
 export async function getDatabaseSnapshot(): Promise<DatabaseSnapshot> {
-  const supabase = createSupabaseServerClient(false);
+  const supabase = createSupabaseServerClient(true);
   if (!supabase) {
     return normalizeNumericFields(await readLocalDb());
   }

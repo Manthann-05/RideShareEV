@@ -292,7 +292,7 @@ export function ContributionBepClient({
 
           {bep && (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
                 <KpiCard
                   title="Contribution / Subscriber"
                   value={formatINR(bep.contributionPerSubscriber)}

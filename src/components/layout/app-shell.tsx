@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pageTitle = ROUTE_TITLES[baseRoute] ?? "RideShareEV";
 
   return (
-    <div className="h-screen overflow-hidden flex bg-[#F8FAFC] text-[#172033]">
+    <div className="flex h-dvh min-h-[100svh] min-w-[320px] overflow-hidden bg-[#F3F6FB] text-[#172033]">
       {/* Mobile Sidebar Backdrop */}
       {mobileOpen && (
         <div
@@ -79,15 +79,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Left Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex h-screen flex-col bg-[#101827] text-slate-200 transition-all duration-200 lg:static lg:shrink-0 lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex h-dvh flex-col border-r border-slate-800/80 bg-gradient-to-b from-[#101827] to-[#0B1220] text-slate-200 shadow-2xl shadow-slate-950/15 transition-all duration-200 lg:static lg:shrink-0 lg:translate-x-0 lg:shadow-none",
           collapsed ? "lg:w-[74px]" : "lg:w-[260px]",
           mobileOpen ? "w-[260px] translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-800 px-4">
+        <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-slate-800/80 px-5">
           <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#16A34A] text-white shadow-xs">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#16A34A] text-white shadow-[0_6px_18px_rgba(22,163,74,0.24)]">
               <Zap className="h-5 w-5" />
             </div>
             {!collapsed && (
@@ -119,7 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Navigation Links */}
-        <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <nav className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 py-5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = item.matchPrefix
@@ -133,10 +133,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setMobileOpen(false)}
                 title={collapsed ? item.label : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  "flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-medium transition-all duration-150",
                   isActive
-                    ? "bg-[#16A34A]/15 text-white border border-[#16A34A]/40"
-                    : "text-slate-300 hover:bg-slate-800/80 hover:text-white border border-transparent"
+                    ? "border border-[#16A34A]/35 bg-[#16A34A]/15 text-white shadow-[inset_3px_0_0_#16A34A]"
+                    : "border border-transparent text-slate-300 hover:bg-white/[0.06] hover:text-white"
                 )}
               >
                 <Icon
@@ -154,9 +154,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Column */}
-      <div className="h-full min-h-0 min-w-0 flex-1 flex flex-col overflow-y-auto">
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between border-b border-[#E2E8F0]/90 bg-white/90 px-4 shadow-[0_1px_3px_rgba(16,24,39,0.035)] backdrop-blur-xl sm:h-[72px] sm:px-7">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
@@ -278,7 +278,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Main Content */}
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-7 sm:py-8 lg:px-9">{children}</main>
       </div>
     </div>
   );

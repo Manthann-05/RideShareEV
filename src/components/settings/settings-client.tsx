@@ -86,7 +86,7 @@ export function SettingsClient({ settings }: { settings: BusinessSettings }) {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSaveSettings)} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:grid-cols-3 gap-4">
                 <div>
                   <Label htmlFor="opening_cash">Opening Cash (₹)</Label>
                   <Input id="opening_cash" type="number" {...register("opening_cash")} />
@@ -108,7 +108,7 @@ export function SettingsClient({ settings }: { settings: BusinessSettings }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:grid-cols-3 gap-4">
                 <div>
                   <Label htmlFor="opening_share_capital">Opening Share Capital (₹)</Label>
                   <Input
@@ -131,7 +131,7 @@ export function SettingsClient({ settings }: { settings: BusinessSettings }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div>
                   <Label htmlFor="depreciation_rate_pct">Depreciation Rate (% p.a.)</Label>
                   <Input

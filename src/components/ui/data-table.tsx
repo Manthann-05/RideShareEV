@@ -129,15 +129,15 @@ export function DataTable<T>({
       {paginated.length === 0 ? (
         <EmptyState title={emptyTitle} description={emptyDescription} />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
-          <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_2px_10px_rgba(16,24,39,0.03)]">
+          <table className="w-full min-w-[680px] text-left text-xs">
             <thead className="border-b border-[#E2E8F0] bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
               <tr>
                 {columns.map((col) => (
                   <th
                     key={col.key}
                     className={cn(
-                      "px-4 py-3 whitespace-nowrap",
+                      "whitespace-nowrap px-4 py-3.5",
                       col.align === "right" && "text-right",
                       col.align === "center" && "text-center",
                       col.className
@@ -176,7 +176,7 @@ export function DataTable<T>({
                     <td
                       key={col.key}
                       className={cn(
-                        "px-4 py-3 text-[#172033]",
+                        "px-4 py-3.5 text-[#334155]",
                         col.align === "right" && "text-right tabular-nums",
                         col.align === "center" && "text-center",
                         col.className
@@ -199,12 +199,12 @@ export function DataTable<T>({
             Showing {(safePage - 1) * pageSize + 1}–
             {Math.min(safePage * pageSize, sorted.length)} of {sorted.length} records
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E2E8F0] bg-white hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white transition-colors hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
@@ -215,7 +215,7 @@ export function DataTable<T>({
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E2E8F0] bg-white hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white transition-colors hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>

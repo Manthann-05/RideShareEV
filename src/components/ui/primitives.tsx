@@ -13,7 +13,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(16,24,39,0.04)]",
+        "min-w-0 rounded-2xl border border-[#E2E8F0]/90 bg-white shadow-[0_3px_12px_rgba(16,24,39,0.035)]",
         className
       )}
       {...props}
@@ -27,7 +27,7 @@ export function CardHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex flex-col space-y-1 px-6 py-4 border-b border-[#E2E8F0]/70", className)}
+      className={cn("flex flex-col space-y-1.5 border-b border-[#E2E8F0]/70 px-5 py-5 sm:px-6", className)}
       {...props}
     />
   );
@@ -39,7 +39,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("text-base font-semibold tracking-tight text-[#172033]", className)}
+      className={cn("text-[15px] font-semibold tracking-tight text-[#172033] sm:text-base", className)}
       {...props}
     />
   );
@@ -50,7 +50,7 @@ export function CardDescription({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("text-xs text-[#64748B]", className)} {...props} />
+    <p     className={cn("text-[13px] leading-relaxed text-[#64748B]", className)} {...props} />
   );
 }
 
@@ -58,7 +58,7 @@ export function CardContent({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-6", className)} {...props} />;
+  return <div className={cn("p-5 sm:p-6", className)} {...props} />;
 }
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -93,7 +93,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center gap-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] disabled:pointer-events-none disabled:opacity-60 cursor-pointer",
+          "inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60 cursor-pointer active:translate-y-px",
           variants[variant],
           sizes[size],
           className
@@ -138,7 +138,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "flex h-9 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm text-[#172033] placeholder:text-[#94A3B8] focus:border-[#0EA5E9] focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/20 disabled:cursor-not-allowed disabled:bg-slate-50",
+      "flex h-10 w-full rounded-xl border border-[#D8E1EC] bg-white px-3.5 py-2 text-sm text-[#172033] shadow-[0_1px_2px_rgba(16,24,39,0.025)] placeholder:text-[#94A3B8] focus:border-[#0EA5E9] focus:outline-none focus:ring-4 focus:ring-[#0EA5E9]/10 disabled:cursor-not-allowed disabled:bg-slate-50",
       className
     )}
     {...props}
@@ -153,7 +153,7 @@ export const SelectInput = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      "flex h-9 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm text-[#172033] focus:border-[#0EA5E9] focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/20 disabled:cursor-not-allowed disabled:bg-slate-50",
+      "flex h-10 w-full rounded-xl border border-[#D8E1EC] bg-white px-3.5 py-2 text-sm text-[#172033] shadow-[0_1px_2px_rgba(16,24,39,0.025)] focus:border-[#0EA5E9] focus:outline-none focus:ring-4 focus:ring-[#0EA5E9]/10 disabled:cursor-not-allowed disabled:bg-slate-50",
       className
     )}
     {...props}
@@ -167,7 +167,7 @@ export function Label({
 }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn("block text-xs font-medium text-[#172033] mb-1.5", className)}
+      className={cn("mb-2 block text-[13px] font-medium text-[#334155]", className)}
       {...props}
     />
   );
@@ -189,14 +189,14 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E2E8F0] bg-slate-50/50 px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D5DFEA] bg-slate-50/70 px-6 py-14 text-center">
       {icon && (
-        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-white border border-[#E2E8F0] text-[#64748B]">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white text-[#64748B] shadow-sm">
           {icon}
         </div>
       )}
       <h4 className="text-sm font-semibold text-[#172033]">{title}</h4>
-      <p className="mt-1 max-w-md text-xs text-[#64748B]">{description}</p>
+      <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-[#64748B]">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -219,10 +219,10 @@ export function ModalContent({
 }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px]" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-sm" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-xl max-h-[90vh] overflow-y-auto -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xl focus:outline-none",
+          "fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[95vw] max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.22)] focus:outline-none sm:p-7",
           className
         )}
       >
@@ -257,7 +257,7 @@ export function TabsList({
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#E2E8F0] bg-slate-100/70 p-1",
+        "inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-slate-100/80 p-1.5",
         className
       )}
       {...props}
@@ -272,7 +272,7 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex items-center justify-center rounded-md px-3 py-1.5 text-xs font-medium text-[#64748B] transition-all cursor-pointer data-[state=active]:bg-white data-[state=active]:text-[#101827] data-[state=active]:shadow-xs",
+        "inline-flex min-h-9 items-center justify-center rounded-lg px-3.5 py-2 text-xs font-medium text-[#64748B] transition-all cursor-pointer data-[state=active]:bg-white data-[state=active]:text-[#101827] data-[state=active]:shadow-[0_1px_3px_rgba(16,24,39,0.12)]",
         className
       )}
       {...props}

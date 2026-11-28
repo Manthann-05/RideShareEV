@@ -277,7 +277,7 @@ export function CustomersClient({
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         <KpiCard title="Total Customers" value={String(customers.length)} accent="navy" />
         <KpiCard
           title="Active Customers"
